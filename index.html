@@ -211,7 +211,6 @@
       <div class="brand-sub">Cut &amp; Dispatch • Signal &amp; Scythe Studio</div>
     </div>
     <div class="header-actions">
-      <button id="installBtn" class="pill-btn install-highlight" onclick="triggerInstall()">+ Install App</button>
       <button class="pill-btn" onclick="loadIssue001()">Issue #001</button>
       <button class="pill-btn" onclick="loadBlankTemplate()">Blank</button>
     </div>
@@ -312,6 +311,11 @@
         <button class="btn btn-primary" style="flex:1;" onclick="copyEmailHTML()">Copy Email HTML</button>
         <button class="btn btn-gold" style="flex:1;" onclick="downloadIssueHTML()">Download .html</button>
       </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="exportWhetstoneJSON()">Backup JSON</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('whetstoneRestoreFile').click()">Restore JSON</button>
+        <input type="file" id="whetstoneRestoreFile" accept="application/json,.json" style="display:none;" onchange="importWhetstoneJSON(event)">
+      </div>
     </div>
     <div class="card"><h2>Saved Issue Archive</h2><div id="archiveList"></div></div>
   </section>
@@ -353,7 +357,6 @@
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    document.getElementById('installBtn').textContent = 'Install App Now';
   });
 
   async function triggerInstall() {
@@ -482,7 +485,7 @@
     const rows = (currentDraft.benchmarks || []).map(r =>
       `<tr><td style="padding:8px;border:1px solid #e2ddd2;"><strong>${r.metric}</strong></td><td style="padding:8px;border:1px solid #e2ddd2;">${r.val}</td><td style="padding:8px;border:1px solid #e2ddd2;">${r.imp}</td></tr>`
     ).join('');
-    return `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f7f5f0;font-family:Georgia,serif;color:#1c1d1b;"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2ddd2;border-radius:10px;padding:28px;"><tr><td><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#b08968;border-bottom:2px solid #1b4332;padding-bottom:8px;margin-bottom:16px;">SIGNAL &amp; SCYTHE • ${currentDraft.meta}</div><h1 style="color:#1b4332;font-size:26px;line-height:1.25;margin:0 0 8px;">${currentDraft.headline}</h1><p style="color:#5a5d58;font-style:italic;font-size:16px;margin:0 0 18px;">${currentDraft.sub}</p><p style="line-height:1.6;">${currentDraft.opening}</p><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">01 // MACRO &amp; MARKET LENS</div><p style="line-height:1.6;">${currentDraft.macro}</p><div style="background:#e8f1ec;border-left:4px solid #1b4332;padding:12px 14px;margin:14px 0;"><strong>Key Takeaway:</strong> ${currentDraft.takeaway}</div><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">02 // REAL-WORLD, CAREER &amp; 757 ANGLE</div><p style="line-height:1.6;">${currentDraft.local}</p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin:12px 0;"><tr style="background:#f0ede4;"><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Metric / Location</th><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Benchmark</th><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Strategic Implication</th></tr>${rows}</table><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">03 // BOOK SEED (QUOTE &amp; REFLECTION)</div><div style="background:#f6efe8;border:1px solid #e3d3c3;border-radius:8px;padding:16px;margin:10px 0;"><p style="font-style:italic;color:#1b4332;margin:0 0 6px;">${currentDraft.quote}</p><p style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:#5a5d58;margin:0 0 10px;">${currentDraft.citation}</p><p style="margin:0;line-height:1.6;">${currentDraft.seed}</p></div><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">THIS WEEK'S ONE SMALL ACTION</div><p style="line-height:1.6;margin-bottom:0;">${currentDraft.action}</p></td></tr></table></body></html>`;
+    return `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f7f5f0;font-family:Georgia,serif;color:#1c1d1b;"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2ddd2;border-radius:10px;padding:28px;"><tr><td><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#b08968;border-bottom:2px solid #1b4332;padding-bottom:8px;margin-bottom:16px;">SIGNAL &amp; SCYTHE • ${currentDraft.meta}</div><h1 style="color:#1b4332;font-size:26px;line-height:1.25;margin:0 0 8px;">${currentDraft.headline}</h1><p style="color:#5a5d58;font-style:italic;font-size:16px;margin:0 0 18px;">${currentDraft.sub}</p><p style="line-height:1.6;">${currentDraft.opening}</p><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">01 // MACRO &amp; MARKET LENS</div><p style="line-height:1.6;">${currentDraft.macro}</p><div style="background:#e8f1ec;border-left:4px solid #1b4332;padding:12px 14px;margin:14px 0;"><strong>Key Takeaway:</strong> ${currentDraft.takeaway}</div><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">02 // REAL-WORLD, CAREER &amp; 757 ANGLE</div><p style="line-height:1.6;">${currentDraft.local}</p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin:12px 0;"><tr style="background:#f0ede4;"><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Metric / Location</th><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Benchmark</th><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Strategic Implication</th></tr>${rows}</table><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">03 // BOOK SEED (QUOTE &amp; REFLECTION)</div><div style="background:#f6efe8;border:1px solid #e3d3c3;border-radius:8px;padding:16px;margin:10px 0;"><p style="font-style:italic;color:#1b4332;margin:0 0 6px;">${currentDraft.quote}</p><p style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:#5a5d58;margin:0 0 10px;">${currentDraft.citation}</p><p style="margin:0;line-height:1.6;">${currentDraft.seed}</p></div><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">THIS WEEK'S ONE SMALL ACTION</div><p style="line-height:1.6;margin-bottom:0;">${currentDraft.action}</p><div style="border-top:2px solid #b08968;margin-top:28px;padding-top:16px;"><p style="font-size:15px;margin:0 0 4px;"><strong>Signal &amp; Scythe</strong> <span style="color:#666666;">(The Whetstone)</span></p><p style="font-size:13px;margin:0;">Publishing, replies &amp; inquiries: <a href="mailto:everett.signalandscythe@gmail.com" style="color:#b08968;">everett.signalandscythe@gmail.com</a></p><p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.55;color:#666666;margin:14px 0 0;"><strong>Disclaimers &amp; Disclosures.</strong> <strong>Informational &amp; Educational Only (Not Financial, Legal, or Tax Advice):</strong> Does not constitute personalized investment, financial, legal, real estate, or tax advice, and creates no advisory, fiduciary, broker-dealer, or attorney-client relationship. Readers should do their own research and consult licensed professionals. <strong>No Solicitation / Risk Warning:</strong> Not an offer or solicitation to buy or sell any security, futures contract, or asset. Trading and investing involve substantial risk of loss; past performance does not guarantee future results. <strong>Positions &amp; Conflicts Disclosure:</strong> The author may hold long, short, or no positions in securities, ETFs, or sectors mentioned and may trade in or out at any time without notice (with specific holdings noted where applicable). <strong>Accuracy &amp; Forward-Looking Statements:</strong> Based on publicly available sources believed to be reliable as of publication, without guarantee of accuracy or completeness. Opinions and forward-looking statements reflect views as of the issue date and may change. <strong>External Links &amp; Third-Party Content:</strong> Links are provided for convenience and do not imply endorsement or liability for third-party content. Any future sponsorships or affiliate links will be disclosed clearly. <strong>Publisher &amp; Contact:</strong> Signal &amp; Scythe (The Whetstone) | Publishing &amp; inquiries: <a href="mailto:everett.signalandscythe@gmail.com" style="color:#b08968;">everett.signalandscythe@gmail.com</a>.</p></div></td></tr></table></body></html>`;
   }
 
   function copyEmailHTML() { navigator.clipboard.writeText(buildEmailHTML()); alert('Inline email HTML copied.'); }
@@ -490,508 +493,58 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildEmailHTML()], { type: 'text/html' }));
     a.download = 'signal-and-scythe-issue.html'; a.click();
   }
-  function switchView(name, btn) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  init();
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1b4332" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="The Whetstone" />
-  <title>The Whetstone — Signal &amp; Scythe Studio</title>
-
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231b4332'/%3E%3Cpath d='M140 350 L372 162' stroke='%23b08968' stroke-width='28' stroke-linecap='round'/%3E%3Cpath d='M180 170 L340 170 L340 330' fill='none' stroke='%23f7f5f0' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231b4332'/%3E%3Cpath d='M140 350 L372 162' stroke='%23b08968' stroke-width='28' stroke-linecap='round'/%3E%3Cpath d='M180 170 L340 170 L340 330' fill='none' stroke='%23f7f5f0' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-
-  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22The%20Whetstone%20%E2%80%94%20Cut%20%26%20Dispatch%22%2C%22short_name%22%3A%22The%20Whetstone%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23f7f5f0%22%2C%22theme_color%22%3A%22%231b4332%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%25231b4332%27%2F%253E%253Cpath%2520d%3D%27M140%2520350%2520L372%2520162%27%2520stroke%3D%27%2523b08968%27%2520stroke-width%3D%2728%27%2520stroke-linecap%3D%27round%27%2F%253E%253Cpath%2520d%3D%27M180%2520170%2520L340%2520170%2520L340%2520330%27%2520fill%3D%27none%27%2520stroke%3D%27%2523f7f5f0%27%2520stroke-width%3D%2726%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D' />
-
-  <style>
-    :root {
-      --bg: #f7f5f0;
-      --surface: #ffffff;
-      --surface-alt: #f0ede4;
-      --ink: #1c1d1b;
-      --ink-muted: #5a5d58;
-      --green: #1b4332;
-      --green-light: #e8f1ec;
-      --gold: #b08968;
-      --gold-light: #f6efe8;
-      --border: #e2ddd2;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(28, 29, 27, 0.05);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
-      line-height: 1.5;
-    }
-    h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; }
-    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-
-    header {
-      background: var(--green);
-      color: #fff;
-      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.14);
-    }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
-    .brand-sub { font-size: 0.7rem; color: #d8e5de; letter-spacing: 0.04em; text-transform: uppercase; }
-    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill-btn {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.24);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 5px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .pill-btn.install-highlight { background: var(--gold); border-color: var(--gold); }
-
-    main { max-width: 760px; margin: 0 auto; padding: 14px; }
-    .view { display: none; }
-    .view.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .card h2 { margin: 0 0 4px; font-size: 1.15rem; }
-    .card-desc { font-size: 0.83rem; color: var(--ink-muted); margin: 0 0 12px; }
-
-    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; font-weight: 600; color: var(--ink-muted); margin-bottom: 11px; }
-    .label-row { display: flex; justify-content: space-between; align-items: center; }
-    .wc-badge { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: var(--surface-alt); color: var(--ink-muted); }
-    .wc-badge.good { background: var(--green-light); color: var(--green); }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--ink);
-    }
-    textarea { min-height: 92px; resize: vertical; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 8px 0 12px; }
-    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    th { background: var(--surface-alt); font-size: 0.73rem; text-transform: uppercase; color: var(--ink-muted); }
-    td input { border: none; padding: 3px; font-size: 0.82rem; }
-
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 7px;
-      background: var(--bg);
-      font-size: 0.83rem;
-      cursor: pointer;
-    }
-    .check-item input { width: 18px; height: 18px; accent-color: var(--green); margin-top: 2px; flex-shrink: 0; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--green); color: #fff; }
-    .btn-gold { background: var(--gold); color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--ink); }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    .paper {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px 20px;
-      font-family: Georgia, "Times New Roman", serif;
-      color: #1c1d1b;
-    }
-    .paper-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-      font-weight: 700;
-      border-bottom: 2px solid var(--green);
-      padding-bottom: 8px;
-      margin-bottom: 16px;
-    }
-    .paper h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 8px; color: var(--green); }
-    .paper .sub { font-size: 1rem; color: var(--ink-muted); font-style: italic; margin: 0 0 18px; }
-    .sec-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin: 20px 0 6px; }
-    .takeaway-box { background: var(--green-light); border-left: 4px solid var(--green); padding: 12px 14px; margin: 14px 0; border-radius: 0 8px 8px 0; font-size: 0.92rem; }
-    .book-seed-card { background: var(--gold-light); border: 1px solid #e3d3c3; border-radius: 10px; padding: 14px; margin: 14px 0; }
-    .book-seed-card blockquote { margin: 0 0 8px; font-style: italic; font-size: 0.98rem; color: var(--green); }
-
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      z-index: 50;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      padding: 6px 4px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .nav-btn.active { color: var(--green); }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; max-width: 420px; width: 100%; padding: 18px; }
-  </style>
-</head>
-<body>
-
-<header>
-  <div class="header-top">
-    <div>
-      <h1 class="brand-title">The Whetstone</h1>
-      <div class="brand-sub">Cut &amp; Dispatch • Signal &amp; Scythe Studio</div>
-    </div>
-    <div class="header-actions">
-      <button id="installBtn" class="pill-btn install-highlight" onclick="triggerInstall()">+ Install App</button>
-      <button class="pill-btn" onclick="loadIssue001()">Issue #001</button>
-      <button class="pill-btn" onclick="loadBlankTemplate()">Blank</button>
-    </div>
-  </div>
-</header>
-
-<main>
-  <!-- VIEW 1: STUDIO EDITOR -->
-  <section id="view-studio" class="view active">
-    <div class="card">
-      <h2>Cut &amp; Dispatch Studio</h2>
-      <p class="card-desc">Sharpen notes, trim word counts to target ranges, and assemble your weekly <strong>Signal &amp; Scythe</strong> dispatch.</p>
-
-      <label class="field">Issue &amp; Date<input type="text" id="inMeta" oninput="syncPreview()" /></label>
-      <label class="field">Quick-Insert Vetted Quote
-        <select id="quotePreset" onchange="insertPresetQuote()">
-          <option value="">-- Choose a vetted quote to insert --</option>
-          <option value="sowell">Thomas Sowell (Basic Economics — Scarcity &amp; Trade-Offs)</option>
-          <option value="ferguson">Niall Ferguson (The Ascent of Money — Credit &amp; Time)</option>
-          <option value="ifa">Ifá / Ìwà Pẹ̀lẹ́ — Balanced Character &amp; Timing</option>
-        </select>
-      </label>
-      <label class="field">Headline<input type="text" id="inHeadline" oninput="syncPreview()" /></label>
-      <label class="field">Subheadline / Dispatch Hook<input type="text" id="inSub" oninput="syncPreview()" /></label>
-      <label class="field">Opening Note<textarea id="inOpening" style="min-height:66px;" oninput="syncPreview()"></textarea></label>
-
-      <label class="field">
-        <div class="label-row"><span>01 // Macro &amp; Market Lens (Target: 150–250w)</span><span class="wc-badge mono" id="wcMacro">0w</span></div>
-        <textarea id="inMacro" oninput="syncPreview()"></textarea>
-      </label>
-      <label class="field">Key Takeaway Callout<input type="text" id="inTakeaway" oninput="syncPreview()" /></label>
-
-      <label class="field">
-        <div class="label-row"><span>02 // 757 Hampton Roads Angle (Target: 100–200w)</span><span class="wc-badge mono" id="wcLocal">0w</span></div>
-        <textarea id="inLocal" oninput="syncPreview()"></textarea>
-      </label>
-
-      <div style="font-size:0.8rem; font-weight:600; color:var(--ink-muted); margin-top:8px;">Editable 757 Benchmark Table</div>
-      <table>
-        <thead><tr><th>Metric / Location</th><th>Benchmark</th><th>Strategic Implication</th></tr></thead>
-        <tbody id="benchEditorBody"></tbody>
-      </table>
-
-      <label class="field">Book Seed Quote<textarea id="inQuote" style="min-height:64px;" oninput="syncPreview()"></textarea></label>
-      <label class="field">Citation<input type="text" id="inCitation" oninput="syncPreview()" /></label>
-      <label class="field">
-        <div class="label-row"><span>03 // Book Seed Reflection (Target: 50–100w)</span><span class="wc-badge mono" id="wcSeed">0w</span></div>
-        <textarea id="inSeed" oninput="syncPreview()"></textarea>
-      </label>
-      <label class="field">This Week's One Small Action &amp; Sign-Off<textarea id="inAction" style="min-height:66px;" oninput="syncPreview()"></textarea></label>
-
-      <div style="font-size:0.8rem; font-weight:700; color:var(--green); margin:12px 0 6px;">Pre-Send Polish Checklist (Cut &amp; Dispatch Gate)</div>
-      <label class="check-item"><input type="checkbox" /><span>Every number, benchmark, and timeframe matches its cited source.</span></label>
-      <label class="check-item"><input type="checkbox" /><span>No unverified claims, filler hype, or broken placeholders remain.</span></label>
-      <label class="check-item"><input type="checkbox" /><span>Book Seed reflection connects cleanly to weekly thesis and book spine.</span></label>
-      <label class="check-item"><input type="checkbox" /><span>Client Preview checked on mobile/desktop before scheduling dispatch.</span></label>
-
-      <div class="btn-row">
-        <button class="btn btn-primary" style="flex:1;" onclick="saveToArchive()">Save to Archive</button>
-        <button class="btn btn-gold" style="flex:1;" onclick="switchView('preview', document.querySelectorAll('.nav-btn')[1])">Preview Issue</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIEW 2: CLIENT PREVIEW -->
-  <section id="view-preview" class="view">
-    <div class="paper">
-      <div class="paper-meta"><span>SIGNAL &amp; SCYTHE</span><span id="pvMeta">ISSUE #001 • JAN 2027</span></div>
-      <h1 id="pvHeadline"></h1>
-      <p class="sub" id="pvSub"></p>
-      <p id="pvOpening"></p>
-      <div class="sec-tag">01 // Macro &amp; Market Lens</div>
-      <p id="pvMacro"></p>
-      <div class="takeaway-box"><strong>Key Takeaway:</strong> <span id="pvTakeaway"></span></div>
-      <div class="sec-tag">02 // Real-World, Career &amp; 757 Angle</div>
-      <p id="pvLocal"></p>
-      <table>
-        <thead><tr><th>Metric / Location</th><th>Benchmark</th><th>Strategic Implication</th></tr></thead>
-        <tbody id="pvBenchBody"></tbody>
-      </table>
-      <div class="sec-tag">03 // Book Seed (Quote &amp; Reflection)</div>
-      <div class="book-seed-card">
-        <blockquote id="pvQuote"></blockquote>
-        <div style="font-size:0.8rem; font-weight:700; color:var(--ink-muted); margin-bottom:8px;" id="pvCitation"></div>
-        <p style="margin:0; font-size:0.93rem;" id="pvSeed"></p>
-      </div>
-      <div class="sec-tag">This Week's One Small Action</div>
-      <p id="pvAction" style="margin-bottom:0;"></p>
-    </div>
-  </section>
-
-  <!-- VIEW 3: EXPORT & ARCHIVE -->
-  <section id="view-export" class="view">
-    <div class="card">
-      <h2>Dispatch Export &amp; Archive</h2>
-      <p class="card-desc">Copy inline-styled HTML for Substack, Beehiiv, or ConvertKit, download a standalone .html file, or reload past drafts.</p>
-      <div class="btn-row">
-        <button class="btn btn-primary" style="flex:1;" onclick="copyEmailHTML()">Copy Email HTML</button>
-        <button class="btn btn-gold" style="flex:1;" onclick="downloadIssueHTML()">Download .html</button>
-      </div>
-    </div>
-    <div class="card"><h2>Saved Issue Archive</h2><div id="archiveList"></div></div>
-  </section>
-</main>
-
-<nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchView('studio', this)"><span>✍️</span><span>Cut &amp; Dispatch</span></button>
-  <button class="nav-btn" onclick="switchView('preview', this)"><span>📰</span><span>Signal &amp; Scythe</span></button>
-  <button class="nav-btn" onclick="switchView('export', this)"><span>📤</span><span>Export &amp; Archive</span></button>
-</nav>
-
-<div class="modal-backdrop" id="installModal" onclick="if(event.target===this) closeInstallModal()">
-  <div class="modal">
-    <h2 style="margin-top:0;">Install The Whetstone on Your Phone</h2>
-    <p style="font-size:0.86rem;"><strong>1. Open via HTTPS URL:</strong> Host this file via Netlify Drop or GitHub Pages (browsers do not allow installing from Google Docs or local <code>file://</code> links).</p>
-    <p style="font-size:0.86rem;"><strong>2. iPhone / iPad (Safari):</strong> Tap <strong>Share</strong> $\rightarrow$ <strong>Add to Home Screen</strong> $\rightarrow$ <strong>Add</strong>.</p>
-    <p style="font-size:0.86rem;"><strong>3. Android (Chrome):</strong> Tap menu (<strong>&#8942;</strong>) $\rightarrow$ <strong>Install app</strong> or <strong>Add to Home Screen</strong>.</p>
-    <button class="btn btn-primary" onclick="closeInstallModal()">Got It</button>
-  </div>
-</div>
-
-<script>
-  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    const swCode = `
-      const CACHE_NAME = 'whetstone-v3';
-      self.addEventListener('install', (e) => {
-        self.skipWaiting();
-        e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])));
-      });
-      self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-      self.addEventListener('fetch', (e) => {
-        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-      });
-    `;
-    navigator.serviceWorker.register('data:application/javascript;charset=utf-8,' + encodeURIComponent(swCode)).catch(() => {});
-  }
-
-  let deferredInstallPrompt = null;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    document.getElementById('installBtn').textContent = 'Install App Now';
-  });
-
-  async function triggerInstall() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-    } else {
-      document.getElementById('installModal').classList.add('open');
-    }
-  }
-  function closeInstallModal() { document.getElementById('installModal').classList.remove('open'); }
-
-  const ISSUE_001 = {
-    meta: 'ISSUE #001 • JANUARY 2027 • HAMPTON ROADS & MACRO',
-    headline: 'Why "0% Financing" and High Interest Rates Both Have a Hidden Price Tag',
-    sub: 'How to read the real cost of capital—whether you are financing a truck, underwriting a Norfolk duplex, or sizing a futures position.',
-    opening: 'Welcome to the inaugural dispatch of Signal & Scythe. Every week we strip away headline noise to examine how macro incentives, disciplined capital allocation, and ground-level 757 realities connect.',
-    macro: 'When benchmark interest rates stay elevated, sellers and lenders rarely absorb the full cost of money out of generosity. Instead, financing costs get baked into sticker prices, tighter underwriting covenants, or higher opportunity costs. In macroeconomics, the nominal rate on a brochure is never the whole story—the real cost is measured in cash flow flexibility surrendered over time. Businesses and households that confuse low monthly payments with low total cost end up asset-rich and liquidity-poor when cycles turn.',
-    takeaway: 'Never evaluate a deal by monthly payment alone; always separate the asset price from the cost of credit and keep a liquid reserve floor.',
-    local: 'Across Hampton Roads—from Portsmouth and Norfolk shipyards to Chesapeake logistics corridors—housing affordability and carrying costs remain tight. While traditional retail buyers stretch for conventional mortgages, disciplined operators look at blended rent benchmarks and non-traditional acquisition structures where margin of safety is built on day one.',
-    benchmarks: [
-      { metric: 'Hampton Roads Blended Rent', val: '~$2,048 / mo', imp: 'Baseline cash-flow anchor for 3BR workforce housing' },
-      { metric: 'Norfolk / Chesapeake Spread', val: '~$1,676 – $2,328', imp: 'Submarket spread dictates rehab & bid ceiling' },
-      { metric: 'Distressed / Tax Bid Cap', val: '≤ 65% ARV − Rehab', imp: 'Protects equity buffer against 14–30d close timelines' }
-    ],
-    quote: '"There are no solutions, only trade-offs—and you try to get the best trade-off you can get, that’s all you can hope for."',
-    citation: '— Thomas Sowell, Basic Economics',
-    seed: 'Every financial commitment is a trade-off between present flexibility and future obligation. Whether capping risk at 1–3 trades a day or refusing to overbid on a property with thin reserves, discipline means choosing your trade-offs deliberately before emotion enters the room. Margin of safety is not pessimism—it is staying power.',
-    action: 'Audit one recurring expense or financing agreement this week and calculate its true all-in annual cost versus the liquid cash buffer it consumes. Reply with what you found.'
+function exportWhetstoneJSON() {
+  var payload = {
+    app: 'whetstone',
+    schemaVersion: 3,
+    exportedAt: new Date().toISOString(),
+    draft: currentDraft,
+    archive: archive
   };
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  a.download = 'whetstone-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
 
-  let currentDraft = JSON.parse(JSON.stringify(ISSUE_001)), archive = [];
-
-  function init() {
+function importWhetstoneJSON(event) {
+  var file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
     try {
-      const savedDraft = localStorage.getItem('whetstone_v3_draft');
-      if (savedDraft) currentDraft = JSON.parse(savedDraft);
-      const savedArchive = localStorage.getItem('whetstone_v3_archive');
-      if (savedArchive) archive = JSON.parse(savedArchive);
-    } catch (e) {}
-    populateForm(currentDraft); renderArchive();
-  }
-
-  function populateForm(d) {
-    ['inMeta','inHeadline','inSub','inOpening','inMacro','inTakeaway','inLocal','inQuote','inCitation','inSeed','inAction'].forEach(id => {
-      const key = id.slice(2).toLowerCase();
-      document.getElementById(id).value = d[key] || '';
-    });
-    document.getElementById('benchEditorBody').innerHTML = (d.benchmarks || []).map((row, idx) => `
-      <tr>
-        <td><input value="${row.metric}" oninput="updateBench(${idx}, 'metric', this.value)" /></td>
-        <td><input value="${row.val}" oninput="updateBench(${idx}, 'val', this.value)" /></td>
-        <td><input value="${row.imp}" oninput="updateBench(${idx}, 'imp', this.value)" /></td>
-      </tr>
-    `).join('');
-    syncPreview();
-  }
-
-  function updateBench(idx, key, val) { currentDraft.benchmarks[idx][key] = val; syncPreview(); }
-  function countWords(str) { const s = (str || '').trim(); return s ? s.split(/\s+/).length : 0; }
-  function setBadge(id, count, min, max) {
-    const el = document.getElementById(id); el.textContent = `${count}w`;
-    el.classList.toggle('good', count >= min && count <= max);
-  }
-
-  function syncPreview() {
-    ['Meta','Headline','Sub','Opening','Macro','Takeaway','Local','Quote','Citation','Seed','Action'].forEach(k => {
-      const val = document.getElementById('in' + k).value;
-      currentDraft[k.toLowerCase()] = val;
-      document.getElementById('pv' + k).textContent = val;
-    });
-    setBadge('wcMacro', countWords(currentDraft.macro), 150, 250);
-    setBadge('wcLocal', countWords(currentDraft.local), 100, 200);
-    setBadge('wcSeed', countWords(currentDraft.seed), 50, 100);
-    document.getElementById('pvBenchBody').innerHTML = (currentDraft.benchmarks || []).map(r => `
-      <tr><td><strong>${r.metric}</strong></td><td class="mono">${r.val}</td><td>${r.imp}</td></tr>
-    `).join('');
-    localStorage.setItem('whetstone_v3_draft', JSON.stringify(currentDraft));
-  }
-
-  function insertPresetQuote() {
-    const val = document.getElementById('quotePreset').value;
-    if (val === 'sowell') {
-      document.getElementById('inQuote').value = '"There are no solutions, only trade-offs—and you try to get the best trade-off you can get, that’s all you can hope for."';
-      document.getElementById('inCitation').value = '— Thomas Sowell, Basic Economics';
-    } else if (val === 'ferguson') {
-      document.getElementById('inQuote').value = '"Credit and debt are among the most powerful instruments ever devised by human ingenuity, precisely because they bridge time."';
-      document.getElementById('inCitation').value = '— Niall Ferguson, The Ascent of Money';
-    } else if (val === 'ifa') {
-      document.getElementById('inQuote').value = '"Ìwà pẹ̀lẹ́ ni àṣẹ — gentle, balanced character is the foundation that sustains power and prosperity."';
-      document.getElementById('inCitation').value = '— Yorùbá / Ifá Ethical Principle';
+      var payload = JSON.parse(reader.result);
+      // Accept current schema {draft, archive}; tolerate older
+      // {currentDraft, archive} shape as migration fallback.
+      var draft = payload && (payload.draft || payload.currentDraft);
+      var arch = payload && payload.archive;
+      if (!draft || typeof draft !== 'object' || Array.isArray(draft)) {
+        alert('Restore failed: no draft found in that file. Nothing was changed.');
+        return;
+      }
+      if (arch !== undefined && !Array.isArray(arch)) {
+        alert('Restore failed: archive in that file is not a list. Nothing was changed.');
+        return;
+      }
+      var archCount = Array.isArray(arch) ? arch.length : archive.length;
+      if (!confirm('Restore Whetstone backup? This replaces the current draft' +
+          (Array.isArray(arch) ? ' and archive (' + archCount + ' saved issue(s))' : '') +
+          ' on this device.')) return;
+      currentDraft = draft;
+      if (Array.isArray(arch)) archive = arch;
+      localStorage.setItem('whetstone_v3_draft', JSON.stringify(currentDraft));
+      localStorage.setItem('whetstone_v3_archive', JSON.stringify(archive));
+      populateForm(currentDraft);
+      renderArchive();
+      alert('Whetstone backup restored.');
+    } catch (e) {
+      alert('Restore failed: that file is not valid Whetstone JSON. Nothing was changed.');
     }
-    syncPreview();
-  }
-
-  function loadIssue001() { currentDraft = JSON.parse(JSON.stringify(ISSUE_001)); populateForm(currentDraft); }
-  function loadBlankTemplate() {
-    currentDraft = {
-      meta: 'ISSUE #002 • JANUARY 2027 • HAMPTON ROADS & MACRO', headline: '', sub: '', opening: '', macro: '', takeaway: '', local: '',
-      benchmarks: [{ metric: 'Norfolk Benchmark', val: '', imp: '' }, { metric: 'Chesapeake Benchmark', val: '', imp: '' }, { metric: 'Capital / Risk Metric', val: '', imp: '' }],
-      quote: '', citation: '', seed: '', action: ''
-    };
-    populateForm(currentDraft);
-  }
-
-  function saveToArchive() {
-    archive.unshift({ id: Date.now(), savedAt: new Date().toLocaleDateString(), data: JSON.parse(JSON.stringify(currentDraft)) });
-    localStorage.setItem('whetstone_v3_archive', JSON.stringify(archive));
-    renderArchive(); alert('Issue snapshot saved.');
-  }
-  function loadArchived(id) {
-    const item = archive.find(a => a.id === id);
-    if (item) { currentDraft = JSON.parse(JSON.stringify(item.data)); populateForm(currentDraft); switchView('studio', document.querySelectorAll('.nav-btn')[0]); }
-  }
-  function renderArchive() {
-    const el = document.getElementById('archiveList');
-    if (!archive.length) { el.innerHTML = '<p style="font-size:0.83rem;color:var(--ink-muted);">No saved drafts yet.</p>'; return; }
-    el.innerHTML = archive.map(a => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg);">
-      <div><div style="font-weight:700;font-size:0.86rem;">${a.data.headline || 'Untitled Issue'}</div><div style="font-size:0.74rem;color:var(--ink-muted);">${a.data.meta} • Saved ${a.savedAt}</div></div>
-      <button class="btn btn-outline" style="padding:6px 10px;font-size:0.76rem;" onclick="loadArchived(${a.id})">Load</button>
-    </div>`).join('');
-  }
-
-  function buildEmailHTML() {
-    const rows = (currentDraft.benchmarks || []).map(r =>
-      `<tr><td style="padding:8px;border:1px solid #e2ddd2;"><strong>${r.metric}</strong></td><td style="padding:8px;border:1px solid #e2ddd2;">${r.val}</td><td style="padding:8px;border:1px solid #e2ddd2;">${r.imp}</td></tr>`
-    ).join('');
-    return `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f7f5f0;font-family:Georgia,serif;color:#1c1d1b;"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2ddd2;border-radius:10px;padding:28px;"><tr><td><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#b08968;border-bottom:2px solid #1b4332;padding-bottom:8px;margin-bottom:16px;">SIGNAL &amp; SCYTHE • ${currentDraft.meta}</div><h1 style="color:#1b4332;font-size:26px;line-height:1.25;margin:0 0 8px;">${currentDraft.headline}</h1><p style="color:#5a5d58;font-style:italic;font-size:16px;margin:0 0 18px;">${currentDraft.sub}</p><p style="line-height:1.6;">${currentDraft.opening}</p><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">01 // MACRO &amp; MARKET LENS</div><p style="line-height:1.6;">${currentDraft.macro}</p><div style="background:#e8f1ec;border-left:4px solid #1b4332;padding:12px 14px;margin:14px 0;"><strong>Key Takeaway:</strong> ${currentDraft.takeaway}</div><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">02 // REAL-WORLD, CAREER &amp; 757 ANGLE</div><p style="line-height:1.6;">${currentDraft.local}</p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin:12px 0;"><tr style="background:#f0ede4;"><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Metric / Location</th><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Benchmark</th><th align="left" style="padding:8px;border:1px solid #e2ddd2;">Strategic Implication</th></tr>${rows}</table><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">03 // BOOK SEED (QUOTE &amp; REFLECTION)</div><div style="background:#f6efe8;border:1px solid #e3d3c3;border-radius:8px;padding:16px;margin:10px 0;"><p style="font-style:italic;color:#1b4332;margin:0 0 6px;">${currentDraft.quote}</p><p style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:#5a5d58;margin:0 0 10px;">${currentDraft.citation}</p><p style="margin:0;line-height:1.6;">${currentDraft.seed}</p></div><div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;color:#b08968;margin-top:22px;">THIS WEEK'S ONE SMALL ACTION</div><p style="line-height:1.6;margin-bottom:0;">${currentDraft.action}</p></td></tr></table></body></html>`;
-  }
-
-  function copyEmailHTML() { navigator.clipboard.writeText(buildEmailHTML()); alert('Inline email HTML copied.'); }
-  function downloadIssueHTML() {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildEmailHTML()], { type: 'text/html' }));
-    a.download = 'signal-and-scythe-issue.html'; a.click();
-  }
+  };
+  reader.readAsText(file);
+}
   function switchView(name, btn) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
