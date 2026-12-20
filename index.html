@@ -316,6 +316,10 @@
         <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('whetstoneRestoreFile').click()">Restore JSON</button>
         <input type="file" id="whetstoneRestoreFile" accept="application/json,.json" style="display:none;" onchange="importWhetstoneJSON(event)">
       </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="shareWhetstoneJSON()">Share Backup</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="copyStatus()">Copy Status for Agents</button>
+      </div>
     </div>
     <div class="card"><h2>Saved Issue Archive</h2><div id="archiveList"></div></div>
   </section>
@@ -493,19 +497,53 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildEmailHTML()], { type: 'text/html' }));
     a.download = 'signal-and-scythe-issue.html'; a.click();
   }
-function exportWhetstoneJSON() {
-  var payload = {
+function buildWhetstoneBackup() {
+  return {
     app: 'whetstone',
     schemaVersion: 3,
     exportedAt: new Date().toISOString(),
     draft: currentDraft,
     archive: archive
   };
+}
+
+function exportWhetstoneJSON() {
+  var payload = buildWhetstoneBackup();
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
   a.download = 'whetstone-backup-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+
+async function shareWhetstoneJSON() {
+  var name = 'whetstone-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  var text = JSON.stringify(buildWhetstoneBackup(), null, 2);
+  var file = new File([text], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Whetstone Backup' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  exportWhetstoneJSON();
+  alert('Share unavailable \u2014 backup downloaded instead.');
+}
+
+function copyStatus() {
+  var d = currentDraft || {};
+  var sections = ['meta','headline','sub','opening','macro','takeaway','local','quote','citation','seed','action'];
+  var filled = sections.filter(function (k) { return (d[k] || '').trim(); }).length;
+  var bench = Array.isArray(d.benchmarks) ? d.benchmarks : [];
+  var benchFilled = bench.filter(function (r) { return r && (r.metric || '').trim() && (r.val || '').trim(); }).length;
+  var total = sections.reduce(function (n, k) { return n + countWords(d[k]); }, 0);
+  var txt = 'Whetstone Status \u2014 ' + new Date().toISOString().slice(0, 10) + '\n' +
+    'Meta: ' + (d.meta || '(blank)') + '\n' +
+    'Headline: ' + (d.headline || '(blank)') + '\n' +
+    'Sections filled: ' + filled + '/' + sections.length + ' \u00b7 Total words: ' + total + '\n' +
+    'Macro: ' + countWords(d.macro) + 'w (150\u2013250) \u00b7 Local: ' + countWords(d.local) + 'w (100\u2013200) \u00b7 Seed: ' + countWords(d.seed) + 'w (50\u2013100)\n' +
+    'Benchmarks filled: ' + benchFilled + '/' + bench.length + ' \u00b7 Archived issues: ' + archive.length;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(function () { alert('Status copied \u2014 paste it to your agents.'); });
+  } else { alert(txt); }
 }
 
 function importWhetstoneJSON(event) {
