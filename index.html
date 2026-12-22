@@ -393,6 +393,21 @@
     action: 'Pick one recurring payment, "0% promo," or loan in your budget this week. Compare its monthly payment against the true all-in annual cost—and check how much liquid cash buffer it consumes. Reply with what surprised you most.'
   };
 
+  const ISSUE_002 = {
+    "meta": "ISSUE #002 • JANUARY 2027 • HAMPTON ROADS & MACRO — HOLD",
+    "headline": "AI and You: How to Prompt Your Own Agents",
+    "sub": "One job, explicit constraints, a named lane, and a check before anything leaves the desk.",
+    "opening": "If you run a small crew, a church committee, a family business, or just a household budget here in the 757, you already know how to prompt an agent. You just may not know you know. Giving a good instruction to a person and giving a good instruction to an AI are the same skill: say what done looks like, name the limits, and check the work before it leaves your hands.",
+    "macro": "Most disappointing AI output isn't a technology failure. It's a management failure. Type \"help me with research\" and you get a confident wall of text — the tool did exactly what it was asked. Anthropic's guidance puts it plainly: be clear and direct, and specific about the desired output format and constraints [Anthropic Prompting Best Practices | accessed 2026-12-21]. Three failure modes: over-architecture (multi-agent org chart before one clear task works), missing constraints (vague asks, unverifiable output — state format, length, audience, sources, flag [UNVERIFIED]), and vague roles (no lane, no stop condition, no guardrail).",
+    "takeaway": "One agent, one job, one output format, one acceptance check. Define success clearly and test against it before scaling technique. This AI prompting guidance is general education, not investment, legal, or tax advice: do not enter private, account, or identifying information into AI tools, and verify every output against primary sources before acting.",
+    "local": "The company lens: hyperscaler compute buildouts run on demand discipline — capacity committed against verified customer demand, power contracted years ahead, as in the 20-year, ~1,900 MW nuclear power agreement announced 2026-12-21 [GlobeNewswire/PRNewswire | 2026-12-21] — and estimates labeled estimates, not signed orders. Signal & Scythe runs the same way: research scout readers-only and source-tagged, one underwriting clerk so verdicts don't fork, everything draft-only with a human stamp on anything that sends, spends, or publishes.",
+    "benchmarks": [],
+    "quote": "\"Ìwà pẹ̀lẹ́ ni àṣẹ — gentle, balanced character is the foundation that sustains power and prosperity.\"",
+    "citation": "— Yorùbá / Ifá Ethical Principle",
+    "seed": "None of that structure came first. One clear task came first; each wall was added after a real failure showed where output could drift. That is the whole method, whether the team is your family, your company, or your agents: prompt like a good supervisor, and the agent starts performing like trusted staff.",
+    "action": "Pick one recurring task this week. Write the prompt like a work order: what done looks like, the limits, the format, and how you'll check it. Reply with what changed."
+  };
+
   let currentDraft = JSON.parse(JSON.stringify(ISSUE_001)), archive = [];
 
   function init() {
@@ -404,6 +419,9 @@
     } catch (e) {}
     if (!archive.length) {
       archive = [{ id: 20270102, savedAt: 'HOLD FOR RELEASE — target Sat 2027-01-02 5:00 PM ET', data: JSON.parse(JSON.stringify(ISSUE_001)) }];
+    }
+    if (!archive.some(e => e.id === 20270109)) {
+      archive.push({ id: 20270109, savedAt: 'HOLD — Issue #002 draft, #10 PASS 2026-12-22, not for release', data: JSON.parse(JSON.stringify(ISSUE_002)) });
       try { localStorage.setItem('whetstone_v3_archive', JSON.stringify(archive)); } catch (e) {}
     }
     populateForm(currentDraft); renderArchive();
