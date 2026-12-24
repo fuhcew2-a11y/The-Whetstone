@@ -447,6 +447,36 @@
   "seed": "Scarcity prices everything in this issue: capital, warehouse space, truck time, rehab materials. The operator who respects scarcity prices both charges before bidding.",
   "action": "Price one job this week with freight and financing as separate line items. Reply with what changed."
 };
+  const ISSUE_004 = {
+  "meta": "ISSUE #004 \u2022 JANUARY 2027 \u2022 HAMPTON ROADS & MACRO",
+  "headline": "The Household Ledger: Micro-Economics You Can Touch",
+  "sub": "Rates, rent, and wages \u2014 the three prices national numbers become at your kitchen table.",
+  "opening": "National numbers land in a household as three prices: the rate on debt, the rent, and the wage.",
+  "macro": "The FOMC target is 4.00-4.25% [Federal Reserve | 2026-12-09], the 10-year Treasury closed 5.03% on 2026-12-23 [U.S. Treasury | 2026-12-23], market-implied odds roughly 85% on a 25bp hike January 27 [CME FedWatch via 24/7 Wall St | 2026-12-24] \u2014 market-implied, not a forecast. Core PCE +3.4% YoY November [BEA | 2026-12-23]. Bull: 4.3% Q3 GDP [BEA | 2026-12-23], hours and secondary-income demand exist. Bear: at 5% long rates, revolving debt compounds faster than most side income grows \u2014 kill high-APR balances before chasing yield. Illustrative: a dollar retiring 25% APR debt avoids roughly 25% annual interest cost, not a return promise.",
+  "takeaway": "Every dollar has a job. Debt elimination is buying back your own paycheck. Flagged: Port Nov/Dec TEU [UNVERIFIED]; S.6088 refresh at freeze.",
+  "local": "Housing: November median $372,000, 1,477 sales, 3.02 months supply [REIN | 2026-12-10]; 3BR rent anchor $2,298/mo gross [HUD FY2027 FMR, eff. 2026-10-01], subtract tenant utilities. Port: October 279,202 TEUs +3.7% [Port of Virginia | 2026-11-16], November/December [UNVERIFIED]; Cass November freight expenditures +31.4% YoY [Cass | Nov 2026]. Price your hours like freight \u2014 capacity, dwell, and a rate.",
+  "benchmarks": [
+    {
+      "metric": "3BR rent anchor, Hampton Roads",
+      "val": "$2,298/mo gross",
+      "imp": "Housing cost ceiling for household math [HUD FY2027 FMR]"
+    },
+    {
+      "metric": "Regional median sale price",
+      "val": "$372,000",
+      "imp": "Ownership bar high; rent math first [REIN | 2026-12-10]"
+    },
+    {
+      "metric": "Cass freight expenditures",
+      "val": "+31.4% YoY (Nov)",
+      "imp": "Secondary-income demand signal [Cass | Nov 2026]"
+    }
+  ],
+  "quote": "[SWAP/VERIFY: household-economics quote, exact author/book/page before freeze]",
+  "citation": "Sowell assigned #001 only",
+  "seed": "The household ledger is the first balance sheet. Order of operations beats intensity.",
+  "action": "List your three prices this week: highest APR, rent, hourly wage. Reply with the order you would attack them."
+};
   let currentDraft = JSON.parse(JSON.stringify(ISSUE_001)), archive = [];
 
   function init() {
@@ -468,6 +498,10 @@
     const i3 = archive.findIndex(e => e.id === 20270116);
     if (i3 === -1) archive.push({ id: 20270116, savedAt: i3Label, data: JSON.parse(JSON.stringify(ISSUE_003)) });
     else if (archive[i3].savedAt !== i3Label) archive[i3] = { id: 20270116, savedAt: i3Label, data: JSON.parse(JSON.stringify(ISSUE_003)) };
+    const i4Label = 'HOLD — Issue #004 draft v1, #10 PASS 2026-12-24, not for release';
+    const i4 = archive.findIndex(e => e.id === 20270123);
+    if (i4 === -1) archive.push({ id: 20270123, savedAt: i4Label, data: JSON.parse(JSON.stringify(ISSUE_004)) });
+    else if (archive[i4].savedAt !== i4Label) archive[i4] = { id: 20270123, savedAt: i4Label, data: JSON.parse(JSON.stringify(ISSUE_004)) };
     try { localStorage.setItem('whetstone_v3_archive', JSON.stringify(archive)); } catch (e) {}
     populateForm(currentDraft); renderArchive();
   }
