@@ -417,6 +417,36 @@
     "action": "Pick one recurring task this week. Write the prompt like a work order: what done looks like, the limits, the format, and how you'll check it. Reply with what changed."
   };
 
+  const ISSUE_003 = {
+  "meta": "ISSUE #003 \u2022 JANUARY 2027 \u2022 HAMPTON ROADS & MACRO",
+  "headline": "The Port Is the Paycheck: How Freight Prices Hampton Roads",
+  "sub": "How freight volume at the Port of Virginia reaches warehouse rents, rehab materials, and the price of a Hampton Roads house.",
+  "opening": "Expensive money is still the headline, and freight is where it lands in the 757.",
+  "macro": "The FOMC target sits at 4.00-4.25% [Federal Reserve | 2026-12-09], the 10-year Treasury closed 5.02% on 2026-12-21 [U.S. Treasury via CoS verification | 2026-12-21], and core PCE inflation ran +3.4% year over year in November [BEA | 2026-12-23] even as Q3 GDP held 4.3% [BEA | 2026-12-23]. Bull case: growth at 4.3% with a U.S.-China tariff truce extended to July 10, 2027 [secondary reports | 2026-12-23; primary text UNVERIFIED] gives freight and factories a planning window. Bear case: sticky 3.4% core inflation keeps long rates near 5%, so every warehouse, truck, and rehab loan prices off expensive capital. Richmond Fed December manufacturing was flat \u2014 composite 4, shipments 7, employment 10, new orders -3 [Richmond Fed via excerpt | 2026-12-22; primary verify at freeze].",
+  "takeaway": "Underwrite freight-exposed costs at today's rates, not the cut you hope arrives. Flagged: November/December Port TEU [UNVERIFIED]; truce primary text [UNVERIFIED]; S.6088 status [UNVERIFIED at draft].",
+  "local": "Housing: Hampton Roads recorded 1,477 November sales at a $372,000 median, listings up 22.3% to 6,336, 3.02 months of supply [REIN | 2026-12-10]. Port: October 2026 volume was 279,202 TEUs, +3.7% year over year, loaded imports +15.5% [Port of Virginia | 2026-11-16]; November TEU [UNVERIFIED]. Truck turn held 38 minutes [Port of Virginia dashboard | 2026-11-30]. Import strength supports warehouse and drayage work, but materials and financing carry the freight-plus-rates double charge.",
+  "benchmarks": [
+    {
+      "metric": "Port of Virginia TEUs (Oct 2026)",
+      "val": "279,202 (+3.7%)",
+      "imp": "Import-led volume supports local logistics work [Port of Virginia | 2026-11-16]"
+    },
+    {
+      "metric": "Truck turn time",
+      "val": "38 min",
+      "imp": "Gate efficiency holds; dwell is the watch item [Port dashboard | 2026-11-30]"
+    },
+    {
+      "metric": "Hampton Roads 3BR rent anchor",
+      "val": "$2,298/mo gross",
+      "imp": "Subtract tenant utilities before underwriting [HUD FY2027 FMR, eff. 2026-10-01]"
+    }
+  ],
+  "quote": "\"The first lesson of economics is scarcity: there is never enough of anything to fully satisfy all those who want it.\"",
+  "citation": "\u2014 Thomas Sowell, Is Reality Optional? (1993), p. 131 [use only if unused in #001]",
+  "seed": "Scarcity prices everything in this issue: capital, warehouse space, truck time, rehab materials. The operator who respects scarcity prices both charges before bidding.",
+  "action": "Price one job this week with freight and financing as separate line items. Reply with what changed."
+};
   let currentDraft = JSON.parse(JSON.stringify(ISSUE_001)), archive = [];
 
   function init() {
@@ -434,6 +464,10 @@
     const i2Label = 'HOLD — Issue #002 rev3 CoS-verified, #10 PASS 2026-12-22, not for release';
     if (i2 === -1) archive.push({ id: 20270109, savedAt: i2Label, data: JSON.parse(JSON.stringify(ISSUE_002)) });
     else if (archive[i2].savedAt !== i2Label) archive[i2] = { id: 20270109, savedAt: i2Label, data: JSON.parse(JSON.stringify(ISSUE_002)) };
+    const i3Label = 'HOLD — Issue #003 draft v1, #10 PASS 2026-12-24, not for release';
+    const i3 = archive.findIndex(e => e.id === 20270116);
+    if (i3 === -1) archive.push({ id: 20270116, savedAt: i3Label, data: JSON.parse(JSON.stringify(ISSUE_003)) });
+    else if (archive[i3].savedAt !== i3Label) archive[i3] = { id: 20270116, savedAt: i3Label, data: JSON.parse(JSON.stringify(ISSUE_003)) };
     try { localStorage.setItem('whetstone_v3_archive', JSON.stringify(archive)); } catch (e) {}
     populateForm(currentDraft); renderArchive();
   }
